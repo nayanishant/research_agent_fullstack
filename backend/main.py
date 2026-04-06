@@ -151,7 +151,7 @@ def create_chat_session():
             )
 
         resp = requests.post(
-            "http://agent.nayanishant.in/workflow/start",
+            "https://agent.nayanishant.in/workflow/start",
             json={"question": query, "search_type": search_type},
         )
         # resp = requests.post(
