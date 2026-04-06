@@ -46,7 +46,7 @@ const ChatReport: React.FC<ChatReportProps> = ({
   return (
     <main className="flex flex-1 flex-col lg:flex-row overflow-hidden bg-white dark:bg-zinc-950">
       {/* Sidebar: Progress & Context */}
-      <div className="flex w-full flex-col border-r border-zinc-200 bg-zinc-50/30 lg:w-[320px] lg:shrink-0 xl:w-[380px] dark:border-zinc-800 dark:bg-zinc-950/50">
+      <div className="flex w-full flex-col border-r border-zinc-200 bg-zinc-50/30 lg:w-[320px] lg:shrink-0 xl:w-95 dark:border-zinc-800 dark:bg-zinc-950/50">
         <div className="flex-1 overflow-y-auto p-6 space-y-8">
           
           {/* Query Insight Section */}
@@ -84,7 +84,7 @@ const ChatReport: React.FC<ChatReportProps> = ({
             </h3>
             <div className="relative space-y-1">
               {/* Vertical Line */}
-              <div className="absolute left-[11px] top-2 bottom-6 w-0.5 bg-zinc-200 dark:bg-zinc-800"></div>
+              <div className="absolute left-2.75 top-2 bottom-6 w-0.5 bg-zinc-200 dark:bg-zinc-800"></div>
               
               {steps.map((step, idx) => (
                 <div key={idx} className="relative flex items-center gap-4 py-3 pl-0 group">

@@ -202,11 +202,11 @@ export default async function LandingPage() {
             <p className="text-xs text-zinc-400">
               &copy; {new Date().getFullYear()} ResearchAgent. All rights reserved.
             </p>
-            <div className="flex gap-6">
+            {/* <div className="flex gap-6">
               <a href="#" className="text-zinc-400 hover:text-blue-500 transition-colors"><Globe className="h-4 w-4" /></a>
               <a href="#" className="text-zinc-400 hover:text-blue-500 transition-colors"><Zap className="h-4 w-4" /></a>
               <a href="#" className="text-zinc-400 hover:text-blue-500 transition-colors"><Shield className="h-4 w-4" /></a>
-            </div>
+            </div> */}
           </div>
         </div>
       </footer>

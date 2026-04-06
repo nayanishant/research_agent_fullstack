@@ -1,4 +1,6 @@
-import { signIn } from "@/auth";
+"use client";
+
+import { signIn } from "next-auth/react";
 import { BrainCircuit, Chrome } from "lucide-react";
 import Link from "next/link";
 
@@ -22,9 +24,10 @@ export default function LoginPage() {
         </div>
 
         <div className="mt-8 space-y-6">
-          <form
+          {/* <form
             action={async () => {
               "use server";
+              const { signIn } = await import("@/auth");
               await signIn("google", { redirectTo: "/chat" });
             }}
           >
@@ -35,7 +38,13 @@ export default function LoginPage() {
               <Chrome className="h-5 w-5 text-zinc-900 dark:text-white" />
               Sign in with Google
             </button>
-          </form>
+          </form> */}
+          <button 
+          className="group relative flex w-full justify-center rounded-xl bg-white px-4 py-4 text-sm font-semibold text-zinc-900 border border-zinc-300 transition-all hover:bg-zinc-50 hover:shadow-md dark:bg-zinc-950 dark:border-zinc-700 dark:text-white dark:hover:bg-zinc-900 gap-3"
+          onClick={() => signIn("google", { callbackUrl: "/chat" })}>
+            <Chrome className="h-5 w-5 text-zinc-900 dark:text-white" />
+              Sign in with Google
+          </button>
 
           <p className="mt-4 text-center text-xs text-zinc-500 dark:text-zinc-400">
             By signing in, you agree to our Terms of Service and Privacy Policy.

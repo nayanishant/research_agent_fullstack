@@ -4,6 +4,8 @@ export type WorkflowState = "idle" | "running" | "success" | "error";
 export interface CreateChatSessionPayload {
   user_id: string;
   query: string;
+  mode?: "quick" | "deep";
+  search_type?: "Quick Research" | "Deep Research";
 }
 
 export interface AddChatPayload {

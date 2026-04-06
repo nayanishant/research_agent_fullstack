@@ -1,4 +1,6 @@
 blinker==1.9.0
+certifi==2026.2.25
+charset-normalizer==3.4.7
 click==8.3.1
 dnspython==2.8.0
 email-validator==2.3.0
@@ -14,7 +16,9 @@ pydantic==1.10.26
 pymongo==4.16.0
 python-dotenv==1.2.2
 querytyper==0.1.0
+requests==2.33.1
 smmap==5.0.3
 typing_extensions==4.15.0
 ulid-py==1.1.0
+urllib3==2.6.3
 Werkzeug==3.1.6

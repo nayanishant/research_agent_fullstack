@@ -28,13 +28,16 @@ check_connection()
 def bad_request(e):
     return jsonify({"error": "Bad request", "details": str(e)}), 400
 
+
 @app.errorhandler(404)
 def not_found(e):
     return jsonify({"error": "Resource not found", "details": str(e)}), 404
 
+
 @app.errorhandler(405)
 def method_not_allowed(e):
     return jsonify({"error": "Method not allowed"}), 405
+
 
 @app.errorhandler(500)
 def internal_error(e):
@@ -57,7 +60,7 @@ def create_or_get_user():
             return jsonify({"error": error}), 400
 
         email = data["email"]
-        name  = data["name"]
+        name = data["name"]
 
         existing = users_collection.find_one({"email": email}, {"_id": 0})
         if existing:
@@ -82,7 +85,17 @@ def create_chat_session():
             return jsonify({"error": error}), 400
 
         user_id = data["user_id"]
-        query   = data["query"]
+        query = data["query"]
+        search_type = data.get("search_type")
+        mode = data.get("mode")
+
+        if not search_type:
+            if mode == "deep":
+                search_type = "Deep Research"
+            elif mode == "quick":
+                search_type = "Quick Research"
+            else:
+                search_type = "Quick Research"
 
         # Verify the user exists and check limits
         user = users_collection.find_one({"email": user_id})
@@ -90,41 +103,61 @@ def create_chat_session():
             return jsonify({"error": f"User '{user_id}' not found"}), 404
 
         now = datetime.utcnow()
-        # Ensure last_reset_at exists (for existing users)
-        last_reset = user.get("last_reset_at", user.get("created_at", now))
-        
-        # Check if 24 hours have passed since last reset
-        if (now - last_reset).total_seconds() >= 86400:
-            # Reset the count for the new 24h window
-            usage_today = 1
-            last_reset_at = now
+
+        # Only enforce limits for Deep Research, Quick Research is unlimited
+        if search_type == "Deep Research":
+            # Ensure last_reset_at exists (for existing users)
+            last_reset = user.get("last_reset_at", user.get("created_at", now))
+
+            # Check if 24 hours have passed since last reset
+            if (now - last_reset).total_seconds() >= 86400:
+                # Reset the count for the new 24h window
+                usage_today = 1
+                last_reset_at = now
+            else:
+                usage_today = user.get("usage_today", 0)
+                daily_limit = user.get("daily_limit", 2)
+
+                if usage_today >= daily_limit:
+                    return (
+                        jsonify(
+                            {
+                                "error": "Daily search limit reached",
+                                "details": f"You have reached your limit of {daily_limit} Deep Research credits per 24 hours. Please try again later.",
+                            }
+                        ),
+                        403,
+                    )
+
+                usage_today += 1
+                last_reset_at = last_reset
+
+            # Update user usage and reset time for Deep Research
+            users_collection.update_one(
+                {"email": user_id},
+                {
+                    "$set": {
+                        "usage_today": usage_today,
+                        "last_reset_at": last_reset_at,
+                        "updated_at": now,
+                    }
+                },
+            )
         else:
-            usage_today = user.get("usage_today", 0)
-            daily_limit = user.get("daily_limit", 2)
-            
-            if usage_today >= daily_limit:
-                return jsonify({
-                    "error": "Daily search limit reached", 
-                    "details": f"You have reached your limit of {daily_limit} searches per 24 hours. Please try again later."
-                }), 403
-            
-            usage_today += 1
-            last_reset_at = last_reset
+            # Quick Research - no limit checks, just update the timestamp
+            users_collection.update_one(
+                {"email": user_id},
+                {"$set": {"updated_at": now}},
+            )
 
-        # Update user usage and reset time
-        users_collection.update_one(
-            {"email": user_id},
-            {
-                "$set": {
-                    "usage_today": usage_today, 
-                    "last_reset_at": last_reset_at,
-                    "updated_at": now
-                }
-            }
+        resp = requests.post(
+            "http://agent.nayanishant.in/workflow/start",
+            json={"question": query, "search_type": search_type},
         )
-
-        resp = requests.post("https://agent.nayanishant.in/workflow/start", json={"question": query})
-        # resp = requests.post("http://localhost:8000/workflow/start", json={"question": query})
+        # resp = requests.post(
+        #     "http://localhost:8000/workflow/start",
+        #     json={"question": query, "search_type": search_type},
+        # )
         session_id = resp.json()["workflow_id"]
         print(session_id)
         session = ChatsSchema(
@@ -152,8 +185,8 @@ def add_chat():
             return jsonify({"error": error}), 400
 
         session_id = data["session_id"]
-        query      = data["query"]
-        answer     = data["answer"]
+        query = data["query"]
+        answer = data["answer"]
 
         chat = ChatItem(user_query=query, answer=answer)
 
@@ -161,8 +194,8 @@ def add_chat():
             {"uuid": session_id},
             {
                 "$push": {"chats": {"$each": [chat.dict()]}},
-                "$set":  {"updated_at": datetime.utcnow()}
-            }
+                "$set": {"updated_at": datetime.utcnow()},
+            },
         )
 
         if result.matched_count == 0:
@@ -193,7 +226,7 @@ def get_user_chats(user_id):
         chats = list(
             chats_collection.find(
                 {"user_id": user_id},
-                {"_id": 0, "uuid": 1, "first_user_query": 1, "created_at": 1}
+                {"_id": 0, "uuid": 1, "first_user_query": 1, "created_at": 1},
             ).sort("created_at", -1)
         )
         return jsonify(chats), 200
@@ -215,9 +248,9 @@ def update_chat_session(session_id):
                 "$set": {
                     "chats.0.answer": answer,
                     "sources": sources,
-                    "updated_at": datetime.utcnow()
+                    "updated_at": datetime.utcnow(),
                 }
-            }
+            },
         )
 
         if result.matched_count == 0:
